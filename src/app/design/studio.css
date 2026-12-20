@@ -1,0 +1,12 @@
+#entry{padding:0;border:0;border-radius:28px;color:var(--ink);width:min(960px,94vw);max-height:94dvh;box-shadow:0 24px 80px #12215122}
+#entry{display:grid;grid-template-columns:1fr 1fr}#entry::backdrop{background:radial-gradient(ellipse at top left,#c7f5ef,transparent 60%),#edf0ff}
+.cover,#entry form{padding:clamp(28px,4vw,60px)}
+.cover{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#101e46,#2443b6);color:white;gap:38px}
+#entry h2{font:800 32px/1.17 var(--heading);letter-spacing:-1.4px;margin:12px 0}
+#entry .cover h2{font-size:clamp(32px,3.5vw,48px)}.cover h2 span{color:#7ef4d3}
+.sound,.skills{display:flex;align-items:center;gap:5px}.sound{height:105px;margin-top:30px}.sound i{flex:1;background:#7ef4d3;border-radius:10px}.skills{gap:14px}
+#entry form p{color:#596681;font-size:14px}#entry label{display:block;font-weight:700;font-size:14px;margin:16px 0}#entry input{display:block;width:100%;border:1px solid #d7def0;padding:13px;border-radius:12px;margin-top:6px;font-weight:500;font-size:16px}
+#entry .button{width:100%;margin:6px 0;min-height:48px}
+.courseChoice{display:flex;justify-content:space-between;background:#eff3ff;color:#193373;border:1px solid transparent;width:100%;padding:16px;margin:10px 0;border-radius:14px;font-size:14px}.courseChoice:hover{border-color:var(--blue)}
+#exitStudio{font-size:13px;white-space:nowrap}.hero-art .art-cube{transform:none;animation:none;box-shadow:none;background:#ffffff20;border:1px solid #ffffff66}.wave{display:none}
+@media(max-width:760px){#entry{display:block}.cover{padding:20px 26px}.cover>div{display:none}#entry form{padding:24px}#entry h2{font-size:26px}.topbar-actions{gap:6px}.notification-button{display:none!important}#exitStudio{font-size:12px}}

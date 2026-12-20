@@ -1,0 +1,46 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { api } from './api';
+import type { Task } from './tasks';
+
+/** A question as GET /api/questions returns it. Which fields exist depends on the task. */
+export interface Question {
+  id: string; title?: string; group?: string; prediction?: unknown; audioUrl?: string; imageUrl?: string; svg?: string;
+  text?: string; passage?: string; topic?: string; situation?: string; describe?: string; question?: string; answer?: string;
+  transcript?: string | string[]; audioText?: string; audioTextStart?: string;
+  options?: string[]; correctAnswer?: string; correctAnswers?: string[];
+  summaries?: { id: string; text: string }[]; correctSummaryId?: string;
+  blanks?: { id: string; options: string[]; correctAnswer: string }[]; correctWords?: string[]; extraWords?: string[];
+  incorrectWords?: string[]; paragraphs?: string[];
+}
+
+const cache = new Map<string, Promise<Question[]>>();
+function load(type: string) {
+  let list = cache.get(type);
+  if (!list) {
+    list = api<{ questions: Question[] }>(`/api/questions?type=${type}`).then(r => r.questions);
+    list.catch(() => cache.delete(type));
+    cache.set(type, list);
+  }
+  return list;
+}
+
+export function useQuestions(type: string) {
+  const [list, setList] = useState<Question[] | null>(null), [error, setError] = useState('');
+  const reload = useCallback(() => { setError(''); load(type).then(setList, e => setError(e.message)); }, [type]);
+  useEffect(() => { setList(null); reload(); }, [reload]);
+  return { list, error, reload };
+}
+
+export const isAudio = (t: Task) => t.section === 'listening' || ['repeat-sentence', 'retell-lecture', 'answer-short-question', 'summarize-group-discussion'].includes(t.id);
+/** What the recording says. Shown only after the answer is checked. */
+export const script = (t: Task, q: Question) =>
+  String((t.id === 'answer-short-question' ? q.question : q.audioText ?? q.audioTextStart ?? (typeof q.transcript === 'string' ? q.transcript : q.text)) ?? '');
+
+/** Name shown in the list. Audio tasks never show their script. */
+export function label(t: Task, q: Question, n: number): string {
+  const title = q.title && !/^\d+$/.test(q.title) ? q.title : '';
+  const text = isAudio(t) ? title : q.topic || q.situation || title || q.question || q.text || q.passage;
+  return text ? text.replace(/\{(\d+|BLANK)\}/g, '___') : `${t.id === 'describe-image' ? 'Image' : 'Question'} ${q.title || n}`;
+}
+export const isPrediction = (q: Question) => q.group === 'prediction' || !!q.prediction;
